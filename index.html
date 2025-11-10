@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>FIGO – Gestión de Negocios (Supabase)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root{
+      --bg:#f5f6f8;--card:#fff;--text:#111827;--muted:#6b7280;
+      --brand:#e2628f;--brand-dark:#c53a68;--border:#e5e7eb;
+      --shadow:0 14px 32px rgba(0,0,0,.12);
+      --danger:#b91c1c;--ok:#15803d;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      background:radial-gradient(circle at top,#ffe3ef 0,#f5f6f8 45%,#e5e7eb 100%);
+      color:var(--text);
+    }
+    body{
+      padding:24px 16px 32px;
+    }
+    .shell{
+      width:100%;
+      max-width:1100px;
+      margin:40px auto 0;
+    }
+
+    .logo-wrap{text-align:left;margin-bottom:16px;animation:fadeDown .6s ease-out;}
+    .logo-line{display:flex;align-items:center;gap:12px;}
+    .logo{
+      width:50px;height:50px;border-radius:50%;background:#111827;
+      display:inline-grid;place-items:center;color:#fff;font-weight:900;font-size:22px;
+      box-shadow:0 10px 24px rgba(0,0,0,.35);animation:popIn .55s ease-out;
+    }
+    .title{font-weight:800;font-size:19px;}
+    .subtitle{font-size:13px;color:var(--muted);}
+
+    .card{
+      background:var(--card);
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.7);
+      backdrop-filter:blur(10px);
+      padding:20px;
+      animation:fadeUp .45s ease-out;
+    }
+
+    .app-layout{
+      display:grid;
+      grid-template-columns:240px 1fr;
+      gap:18px;
+      margin-top:6px;
+    }
+    .sidebar{
+      border-right:1px solid var(--border);
+      padding-right:12px;
+    }
+    .mainpane{
+      padding-left:4px;
+    }
+    .userbox{
+      display:flex;flex-direction:column;gap:4px;margin-bottom:16px;
+    }
+    .user-pill{
+      display:inline-flex;align-items:center;gap:6px;
+      font-size:12px;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);background:#f9fafb;color:var(--muted);
+    }
+    .role-pill{
+      display:inline-flex;align-items:center;padding:4px 10px;
+      border-radius:999px;font-size:11px;font-weight:700;
+      background:#e8fff1;color:#065f46;border:1px solid #bbf7d0;
+      margin-top:4px;width:max-content;
+    }
+
+    .nav-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+    .nav-btn{
+      width:100%;text-align:left;
+      padding:8px 10px;border-radius:12px;border:1px solid transparent;
+      background:transparent;color:var(--text);
+      font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;
+      margin-bottom:4px;transition:.12s;
+    }
+    .nav-btn span.icon{
+      width:22px;height:22px;border-radius:999px;
+      display:inline-grid;place-items:center;
+      font-size:13px;background:#fef2f7;color:var(--brand);
+    }
+    .nav-btn.active{
+      background:#ffe3ef;border-color:#fecdd3;
+    }
+    .nav-btn:hover{
+      background:#f9fafb;
+    }
+
+    label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;}
+    .field{margin-bottom:10px;}
+    input, textarea, select{
+      width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);
+      font-size:14px;outline:none;background:#f9fafb;transition:.15s;
+    }
+    textarea{resize:vertical;min-height:50px;}
+    input:focus,textarea:focus,select:focus{
+      border-color:var(--brand);box-shadow:0 0 0 1px rgba(226,98,143,.25);background:#fff;
+    }
+    .invalid{
+      border-color:var(--danger)!important;
+      background:#fef2f2!important;
+    }
+
+    button{
+      border:none;border-radius:12px;padding:9px 14px;
+      font-size:14px;font-weight:600;cursor:pointer;
+      display:inline-flex;align-items:center;gap:6px;
+      transition:.12s;
+    }
+    .btn-primary{
+      background:var(--brand);color:#fff;box-shadow:0 10px 22px rgba(226,98,143,.45);
+    }
+    .btn-primary:hover{
+      background:var(--brand-dark);transform:translateY(-1px);box-shadow:0 12px 26px rgba(226,98,143,.5);
+    }
+    .btn-primary:active{
+      transform:translateY(0);box-shadow:0 8px 20px rgba(226,98,143,.4);
+    }
+    .btn-ghost{
+      background:#fff;color:#111827;border:1px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.06);
+    }
+    .btn-ghost:hover{background:#f9fafb;}
+    button[disabled]{opacity:.7;cursor:default;transform:none;box-shadow:none;}
+    .btn-sm{padding:5px 9px;font-size:12px;border-radius:10px;}
+
+    .error{color:var(--danger);font-size:13px;margin-top:6px;min-height:16px;}
+    .hidden{display:none!important;}
+
+    .section-title{
+      font-size:15px;
+      font-weight:700;
+      margin:0 0 6px;
+    }
+    .section-sub{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+    .pill-small{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 8px;border-radius:999px;
+      border:1px solid var(--border);
+      font-size:11px;color:var(--muted);
+    }
+
+    .cols-2{
+      display:grid;
+      grid-template-columns:minmax(280px, 420px) minmax(260px, 1fr);
+      gap:18px;
+      align-items:flex-start;
+      margin:10px 0 18px;
+    }
+
+    .block{
+      border:1px solid #f3e0ea;
+      border-radius:16px;
+      padding:12px 12px 10px;
+      background:#fff;
+    }
+    .block-title{
+      font-size:13px;
+      font-weight:700;
+      margin:0 0 6px;
+    }
+    .block-sub{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    .row-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .subblock-title{
+      font-size:12px;
+      font-weight:700;
+      margin:8px 0 4px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      font-size:13px;
+    }
+    thead th{
+      text-align:left;
+      font-size:11px;
+      padding:6px 6px;
+      background:#f4c3d4;
+      border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:1;
+      white-space:nowrap;
+    }
+    tbody td{
+      padding:6px 6px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+      vertical-align:top;
+    }
+    tbody tr:nth-child(even) td{
+      background:#ffe3ef;
+    }
+    .money{font-weight:700;}
+    .tag{
+      display:inline-block;
+      padding:2px 6px;
+      border-radius:999px;
+      font-size:11px;
+      background:#f3f4f6;
+      color:var(--muted);
+    }
+
+    .status-cell{display:flex;align-items:center;gap:6px;}
+    .status-dot{
+      width:9px;height:9px;border-radius:50%;flex-shrink:0;
+    }
+    .status-no{background:#dc2626;}
+    .status-proc{background:#f59e0b;}
+    .status-done{background:#16a34a;}
+    .tag-estado{
+      font-weight:600;
+      background:#fef2f2;
+      color:#991b1b;
+      border:1px solid #fecaca;
+    }
+
+    .overlay{
+      position:fixed;inset:0;background:rgba(15,23,42,.45);
+      display:flex;align-items:center;justify-content:center;
+      z-index:40;
+    }
+    .detalle-card{
+      background:#fff;border-radius:18px;border:1px solid var(--border);
+      width:min(640px,94vw);max-height:80vh;display:flex;flex-direction:column;
+      box-shadow:0 18px 40px rgba(0,0,0,.3);animation:fadeUp .25s ease-out;
+    }
+    .detalle-header{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .det-title{font-size:15px;font-weight:700;}
+    .det-sub{font-size:12px;color:var(--muted);}
+    .det-body{
+      padding:12px 14px;
+      font-size:13px;
+      line-height:1.45;
+      overflow:auto;
+    }
+    .detalle-footer{
+      padding:10px 14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="logo-wrap">
+      <div class="logo-line">
+        <div class="logo">F</div>
+        <div>
+          <div class="title">FIGO – Gestión de Negocios</div>
+          <div class="subtitle" id="top-subtitle">Conectado a Supabase</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-card" class="card">
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="lg_user">Usuario</label>
+          <input id="lg_user" type="text" placeholder="Ej: Nicolás" required>
+        </div>
+        <div class="field">
+          <label for="lg_pass">Contraseña</label>
+          <input id="lg_pass" type="password" placeholder="Contraseña" required>
+        </div>
+        <button id="btnLogin" type="submit" class="btn-primary" style="width:100%;justify-content:center;">
+          Ingresar
+        </button>
+        <div id="loginError" class="error"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">
+          Se valida contra la tabla <code>usuarios</code> en tu Supabase.
+        </div>
+      </form>
+    </div>
+
+    <!-- APP -->
+    <div id="app-card" class="card hidden">
+      <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="userbox">
+            <span class="user-pill">
+              <strong id="u-name">Usuario</strong>
+            </span>
+            <span class="role-pill">Rol: <span id="u-role">usuario</span></span>
+          </div>
+          <div class="nav-title">Secciones</div>
+          <button class="nav-btn active" id="nav-pedidos">
+            <span class="icon">📋</span>
+            <span>Pedidos</span>
+          </button>
+
+          <button id="btnLogout" class="btn-ghost" type="button" style="margin-top:10px;width:100%;justify-content:center;">
+            Cerrar sesión
+          </button>
+        </aside>
+
+        <!-- Main -->
+        <main class="mainpane">
+          <section id="sec-pedidos">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <div>
+                <h2 class="section-title">Pedidos</h2>
+                <div class="section-sub">Carga rápida de pedidos y vista general, todo guardado en Supabase.</div>
+              </div>
+              <div class="pill-small" id="pedidos-count-tag">0 pedidos</div>
+            </div>
+
+            <div class="cols-2">
+              <!-- Formulario -->
+              <div class="block">
+                <h3 class="block-title">Nuevo pedido</h3>
+                <p class="block-sub">Completa los datos principales del cliente y del conjunto (chomba + pantalón).</p>
+
+                <form id="pedido-form" autocomplete="off">
+                  <div class="field">
+                    <label for="pd_cliente">Cliente</label>
+                    <input id="pd_cliente" type="text" required placeholder="Nombre y apellido">
+                  </div>
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="pd_tel">Teléfono</label>
+                      <input id="pd_tel" type="tel" required placeholder="Ej: 0981 123 456">
+                    </div>
+                    <div class="field">
+                      <label for="pd_genero">Género</label>
+                      <select id="pd_genero">
+                        <option value="">Seleccionar…</option>
+                        <option value="Femenino">Femenino</option>
+                        <option value="Masculino">Masculino</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="pd_tela">Tela</label>
+                      <input id="pd_tela" type="text" placeholder="Antifluido, Microfibra, etc.">
+                    </div>
+                    <div class="field">
+                      <label for="pd_modelo">Modelo</label>
+                      <input id="pd_modelo" type="text" placeholder="Clásico, Solapa, Mao, etc.">
+                    </div>
+                  </div>
+
+                  <div class="subblock-title">Chomba</div>
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="pd_chomba_color">Color</label>
+                      <input id="pd_chomba_color" type="text" placeholder="Ej: Azul marino">
+                    </div>
+                    <div class="field">
+                      <label for="pd_chomba_talle">Talle</label>
+                      <input id="pd_chomba_talle" type="text" placeholder="XP, P, M, G, XG, 2XG, 3XG">
+                    </div>
+                  </div>
+
+                  <div class="subblock-title">Pantalón</div>
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="pd_pantalon_color">Color</label>
+                      <input id="pd_pantalon_color" type="text" placeholder="Ej: Negro">
+                    </div>
+                    <div class="field">
+                      <label for="pd_pantalon_talle">Talle</label>
+                      <input id="pd_pantalon_talle" type="text" placeholder="XP, P, M, G, XG, 2XG, 3XG">
+                    </div>
+                  </div>
+
+                  <div class="subblock-title">Bordado</div>
+                  <div class="field">
+                    <label for="pd_bordado">Bordado</label>
+                    <select id="pd_bordado">
+                      <option value="No">No</option>
+                      <option value="Sí">Sí</option>
+                    </select>
+                  </div>
+
+                  <div id="pd_bordado_extra" class="hidden">
+                    <div class="field">
+                      <label for="pd_bordado_detalles">Detalles</label>
+                      <textarea id="pd_bordado_detalles" placeholder="Color de hilo, tipo de letra u otras indicaciones"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="pd_bordado_nombre">Nombre a bordar</label>
+                      <input id="pd_bordado_nombre" type="text" placeholder="Ej: Dra. Guadalupe Garcete">
+                    </div>
+                    <div class="field">
+                      <label for="pd_bordado_logo">Bordado de logo</label>
+                      <select id="pd_bordado_logo">
+                        <option value="No">No</option>
+                        <option value="Sí">Sí</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="subblock-title">Importes</div>
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="pd_senia">Seña (Gs)</label>
+                      <input id="pd_senia" type="text" inputmode="numeric" placeholder="Ej: 150000">
+                    </div>
+                    <div class="field">
+                      <label for="pd_total">Total (Gs)</label>
+                      <input id="pd_total" type="text" inputmode="numeric" required placeholder="Ej: 290000">
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="pd_notas">Notas</label>
+                    <textarea id="pd_notas" placeholder="Detalles adicionales (opcional)"></textarea>
+                  </div>
+
+                  <button id="btnGuardarPedido" type="submit" class="btn-primary" style="margin-top:4px;">
+                    Guardar pedido
+                  </button>
+                  <div id="pedidoError" class="error"></div>
+                </form>
+              </div>
+
+              <!-- Resumen -->
+              <div class="block">
+                <h3 class="block-title">Resumen del pedido</h3>
+                <p class="block-sub">
+                  Vista previa de lo que estás cargando. Se actualiza mientras escribís.
+                </p>
+                <div style="font-size:13px;line-height:1.5;">
+                  <p><strong>Cliente:</strong> <span id="prev_cliente">—</span></p>
+                  <p><strong>Teléfono:</strong> <span id="prev_tel">—</span></p>
+                  <p><strong>Género:</strong> <span id="prev_genero">—</span></p>
+                  <p><strong>Tela / Modelo:</strong> <span id="prev_tela_modelo">—</span></p>
+                  <p><strong>Chomba:</strong> <span id="prev_chomba">—</span></p>
+                  <p><strong>Pantalón:</strong> <span id="prev_pantalon">—</span></p>
+                  <p><strong>Bordado:</strong> <span id="prev_bordado">No</span></p>
+                  <p><strong>Seña:</strong> <span id="prev_senia">Gs. 0</span></p>
+                  <p><strong>Total:</strong> <span id="prev_total">Gs. 0</span></p>
+                  <p style="margin-top:8px;"><strong>Notas:</strong><br><span id="prev_notas" style="white-space:pre-wrap;">—</span></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de pedidos -->
+            <div class="block" style="margin-top:4px;">
+              <h3 class="block-title">Pedidos guardados</h3>
+              <p class="block-sub">Lista general de pedidos desde la tabla <code>pedidos</code> de Supabase.</p>
+              <div style="border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:260px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Fecha</th>
+                      <th>Cliente</th>
+                      <th>Estado</th>
+                      <th>Género</th>
+                      <th>Tela / Modelo</th>
+                      <th>Chomba</th>
+                      <th>Pantalón</th>
+                      <th>Bordado</th>
+                      <th>Total</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-pedidos-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Notas -->
+            <div class="block" style="margin-top:10px;">
+              <h3 class="block-title">Notas de pedidos</h3>
+              <p class="block-sub">Resumen corto de cada pedido activo (Pedido #1, #2, etc.).</p>
+              <div id="pedidos-notas" style="font-size:13px;line-height:1.5;max-height:180px;overflow:auto;"></div>
+            </div>
+
+            <!-- Entregados -->
+            <div class="block" style="margin-top:10px;">
+              <h3 class="block-title">Pedidos entregados</h3>
+              <p class="block-sub">Pedidos marcados como enviados, agrupados por mes.</p>
+              <div id="entregados-contenedor" style="font-size:13px;line-height:1.5;max-height:220px;overflow:auto;"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE -->
+  <div id="detalle-overlay" class="overlay hidden">
+    <div class="detalle-card">
+      <div class="detalle-header">
+        <div>
+          <div id="det-title" class="det-title">Pedido</div>
+          <div id="det-sub" class="det-sub">Detalles</div>
+        </div>
+        <button id="det-close" class="btn-ghost btn-sm" type="button">Cerrar</button>
+      </div>
+      <div id="det-body" class="det-body"></div>
+      <div class="detalle-footer">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+            Estado:
+            <select id="det_estado_sel" style="min-width:130px;">
+              <option>No iniciado</option>
+              <option>Corte</option>
+              <option>Bordado</option>
+              <option>Confección</option>
+            </select>
+          </label>
+          <button id="det_mark_sent" class="btn-primary btn-sm" type="button">Marcar como enviado</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="det_edit" class="btn-ghost btn-sm" type="button">Modificar</button>
+          <button id="det_delete" class="btn-ghost btn-sm" type="button" style="color:#b91c1c;border-color:#fecaca;">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js";
+
+    const supabaseUrl = "https://mjxnngdyxhujxqknbqav.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qeG5uZ2R5eGh1anhxa25icWF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MTc3MzQsImV4cCI6MjA3ODI5MzczNH0.Rqc8h0q3n21K0PwIgmT7GA_BED0iAkCXyz5nZBew6Tk"; // ← poné acá tu anon key
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const $ = id => document.getElementById(id);
+
+    const loginCard = $("login-card");
+    const appCard   = $("app-card");
+    const loginForm = $("login-form");
+    const loginError = $("loginError");
+    const btnLogin = $("btnLogin");
+
+    const uName = $("u-name");
+    const uRole = $("u-role");
+
+    const pedidoForm = $("pedido-form");
+    const pedidoError = $("pedidoError");
+    const pedidosBody = $("tbl-pedidos-body");
+    const pedidosCountTag = $("pedidos-count-tag");
+    const pedidosNotas = $("pedidos-notas");
+    const entregadosCont = $("entregados-contenedor");
+
+    const detalleOverlay = $("detalle-overlay");
+    const detTitle = $("det-title");
+    const detSub = $("det-sub");
+    const detBody = $("det-body");
+    const detEstadoSel = $("det_estado_sel");
+    const detMarkSent = $("det_mark_sent");
+    const detEdit = $("det_edit");
+    const detDelete = $("det_delete");
+    const detClose = $("det-close");
+
+    let currentUser = null;
+    let pedidosById = new Map();
+    let detalleActualId = null;
+    let editingPedidoId = null;
+
+    const onlyDigits = s => (s || "").toString().replace(/\D/g,"");
+    const formatPY = digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g,".");
+    const parseGs = s => Number(onlyDigits(s) || 0);
+
+    function fmtDate(iso){
+      if(!iso) return "—";
+      const d = new Date(iso);
+      if(isNaN(d)) return "—";
+      const dd = String(d.getDate()).padStart(2,"0");
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const yy = String(d.getFullYear()).slice(-2);
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mi = String(d.getMinutes()).padStart(2,"0");
+      return `${dd}/${mm}/${yy} ${hh}:${mi}`;
+    }
+    function fmtMoney(n){
+      const v = Number(n)||0;
+      return "Gs. "+v.toLocaleString("es-PY");
+    }
+    function monthKey(iso){
+      const d = new Date(iso);
+      if(isNaN(d)) return "sin-fecha";
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,"0");
+      return `${y}-${m}`;
+    }
+    function monthLabel(key){
+      if(key==="sin-fecha") return "Sin fecha";
+      const [y,m] = key.split("-");
+      return `${m}/${y}`;
+    }
+
+    function showLogin(){
+      loginCard.classList.remove("hidden");
+      appCard.classList.add("hidden");
+      loginError.textContent = "";
+      loginForm.reset();
+      $("lg_user").focus();
+      $("top-subtitle").textContent = "Conectado a Supabase";
+      currentUser = null;
+    }
+
+    function showApp(user){
+      currentUser = user;
+      uName.textContent = user.nombre || user.user || "Usuario";
+      uRole.textContent = user.rol || "usuario";
+      loginCard.classList.add("hidden");
+      appCard.classList.remove("hidden");
+      $("top-subtitle").textContent = "Sesión iniciada · Pedidos desde Supabase";
+      loadPedidos();
+    }
+
+    async function doLogin(ev){
+      ev.preventDefault();
+      loginError.textContent = "";
+
+      const user = $("lg_user").value.trim();
+      const pass = $("lg_pass").value.trim();
+      if(!user || !pass){
+        loginError.textContent = "Completá usuario y contraseña.";
+        return;
+      }
+
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Verificando...";
+
+      const { data, error } = await supabase
+        .from("usuarios")
+        .select("id, nombre, contraseña, rol")
+        .eq("nombre", user)
+        .eq("contraseña", pass)
+        .maybeSingle();
+
+      btnLogin.disabled = false;
+      btnLogin.textContent = "Ingresar";
+
+      if(error){
+        console.error(error);
+        loginError.textContent = "Error al conectar con Supabase.";
+        return;
+      }
+      if(!data){
+        loginError.textContent = "Usuario o contraseña incorrectos.";
+        return;
+      }
+
+      showApp(data);
+    }
+
+    loginForm.addEventListener("submit", doLogin);
+    $("btnLogout").addEventListener("click", showLogin);
+
+    ["lg_user","lg_pass"].forEach(id=>{
+      $(id).addEventListener("keydown",e=>{
+        if(e.key==="Enter"){
+          loginForm.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
+        }
+      });
+    });
+
+    function estadoClass(estado){
+      if(!estado || estado==="No iniciado") return {dot:"status-no", label:"No iniciado"};
+      if(["Corte","Bordado","Confección"].includes(estado)) return {dot:"status-proc", label:estado};
+      if(["Enviado","Entregado"].includes(estado)) return {dot:"status-done", label:estado};
+      return {dot:"status-proc", label:estado};
+    }
+
+    // NUEVO: función robusta para saber si está entregado
+    function isEntregado(v){
+      return v === true || v === 1 || v === "1" || v === "true" || v === "t";
+    }
+
+    async function loadPedidos(){
+      pedidosBody.innerHTML = `<tr><td colspan="11" style="font-size:13px;color:#6b7280;padding:10px;">Cargando pedidos...</td></tr>`;
+      pedidosCountTag.textContent = "Cargando...";
+      pedidosNotas.innerHTML = `<div style="font-size:13px;color:#6b7280;">Cargando notas...</div>`;
+      entregadosCont.innerHTML = `<div style="font-size:13px;color:#6b7280;">Cargando pedidos entregados...</div>`;
+      pedidosById = new Map();
+
+      const { data, error } = await supabase
+        .from("pedidos")
+        .select("id, cliente, telefono, total, notas, created_at, genero, tela, modelo, chomba_color, chomba_talle, pantalon_color, pantalon_talle, bordado, bordado_nombre, bordado_logo, created_by, creado_por, estado, entregado, entregado_at, senia")
+        .order("created_at", { ascending:false });
+
+      if(error){
+        console.error(error);
+        pedidosBody.innerHTML = `<tr><td colspan="11" style="color:#b91c1c;font-size:13px;padding:10px;">Error al cargar pedidos.</td></tr>`;
+        pedidosCountTag.textContent = "Error";
+        pedidosNotas.innerHTML = `<div style="color:#b91c1c;font-size:13px;">Error al cargar notas de pedidos.</div>`;
+        entregadosCont.innerHTML = `<div style="color:#b91c1c;font-size:13px;">Error al cargar pedidos entregados.</div>`;
+        return;
+      }
+
+      if(!data || !data.length){
+        pedidosBody.innerHTML = `<tr><td colspan="11" style="font-size:13px;color:#6b7280;padding:10px;">Sin pedidos todavía.</td></tr>`;
+        pedidosCountTag.textContent = "0 pedidos";
+        pedidosNotas.innerHTML = `<div style="font-size:13px;color:#6b7280;">Sin pedidos todavía.</div>`;
+        entregadosCont.innerHTML = `<div style="font-size:13px;color:#6b7280;">Sin pedidos entregados.</div>`;
+        return;
+      }
+
+      data.forEach(p => pedidosById.set(p.id, p));
+
+      const activos = data.filter(p => !isEntregado(p.entregado));
+      const entregados = data.filter(p => isEntregado(p.entregado));
+
+      pedidosBody.innerHTML = "";
+      if(!activos.length){
+        pedidosBody.innerHTML = `<tr><td colspan="11" style="font-size:13px;color:#6b7280;padding:10px;">Sin pedidos activos.</td></tr>`;
+      } else {
+        activos.forEach(p=>{
+          const chombaText = (p.chomba_color || p.chomba_talle)
+            ? `${p.chomba_color || "—"} · ${p.chomba_talle || "—"}`
+            : "—";
+          const pantalonText = (p.pantalon_color || p.pantalon_talle)
+            ? `${p.pantalon_color || "—"} · ${p.pantalon_talle || "—"}`
+            : "—";
+          const telaModelo = (p.tela || p.modelo)
+            ? `${p.tela || "—"} · ${p.modelo || "—"}`
+            : "—";
+          const bordadoTxt = p.bordado === "Sí"
+            ? `Sí${p.bordado_nombre ? " – "+p.bordado_nombre : ""}${p.bordado_logo === "Sí" ? " (Logo)" : ""}`
+            : "No";
+          const est = estadoClass(p.estado);
+          const cargadoPor = p.created_by || p.creado_por || "—";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td>
+              ${fmtDate(p.created_at)}<br>
+              <span style="font-size:11px;color:#6b7280;">por ${cargadoPor}</span>
+            </td>
+            <td><strong>${p.cliente || "—"}</strong><br><span style="font-size:11px;color:#6b7280;">${p.telefono || "—"}</span></td>
+            <td>
+              <div class="status-cell">
+                <span class="status-dot ${est.dot}"></span>
+                <span class="tag tag-estado">${est.label}</span>
+              </div>
+            </td>
+            <td>${p.genero || "—"}</td>
+            <td>${telaModelo}</td>
+            <td>${chombaText}</td>
+            <td>${pantalonText}</td>
+            <td>${bordadoTxt}</td>
+            <td class="money">${fmtMoney(p.total)}</td>
+            <td>
+              <button class="btn-ghost btn-sm" type="button" data-det-id="${p.id}">Ver detalles</button>
+            </td>
+          `;
+          pedidosBody.appendChild(tr);
+        });
+      }
+
+      pedidosNotas.innerHTML = "";
+      if(!activos.length){
+        pedidosNotas.innerHTML = `<div style="font-size:13px;color:#6b7280;">Sin pedidos activos.</div>`;
+      } else {
+        activos.forEach(p=>{
+          const chombaText = (p.chomba_color || p.chomba_talle)
+            ? `${p.chomba_color || "—"} · ${p.chomba_talle || "—"}`
+            : "—";
+          const pantalonText = (p.pantalon_color || p.pantalon_talle)
+            ? `${p.pantalon_color || "—"} · ${p.pantalon_talle || "—"}`
+            : "—";
+          const telaModelo = (p.tela || p.modelo)
+            ? `${p.tela || "—"} · ${p.modelo || "—"}`
+            : "—";
+          const nota = document.createElement("div");
+          nota.style.marginBottom = "4px";
+          nota.innerHTML = `<strong>Pedido #${p.id}</strong> – ${p.cliente || "—"} · ${telaModelo} · Chomba: ${chombaText} · Pantalón: ${pantalonText} · Total: ${fmtMoney(p.total)}`;
+          pedidosNotas.appendChild(nota);
+        });
+      }
+
+      entregadosCont.innerHTML = "";
+      if(!entregados.length){
+        entregadosCont.innerHTML = `<div style="font-size:13px;color:#6b7280;">Sin pedidos entregados.</div>`;
+      } else {
+        const byMonth = {};
+        entregados.forEach(p=>{
+          const key = monthKey(p.entregado_at || p.created_at);
+          (byMonth[key] = byMonth[key] || []).push(p);
+        });
+        const months = Object.keys(byMonth).sort().reverse();
+        months.forEach(key=>{
+          const group = document.createElement("div");
+          group.style.marginBottom = "10px";
+          const title = document.createElement("div");
+          title.style.fontWeight = "700";
+          title.style.marginBottom = "4px";
+          title.textContent = `Mes: ${monthLabel(key)}`;
+          group.appendChild(title);
+
+          byMonth[key].sort((a,b)=>new Date(b.entregado_at || b.created_at) - new Date(a.entregado_at || a.created_at))
+            .forEach(p=>{
+              const chombaText = (p.chomba_color || p.chomba_talle)
+                ? `${p.chomba_color || "—"} · ${p.chomba_talle || "—"}`
+                : "—";
+              const pantalonText = (p.pantalon_color || p.pantalon_talle)
+                ? `${p.pantalon_color || "—"} · ${p.pantalon_talle || "—"}`
+                : "—";
+              const row = document.createElement("div");
+              row.style.fontSize = "13px";
+              row.innerHTML = `<strong>Pedido #${p.id}</strong> – ${p.cliente || "—"} · ${fmtMoney(p.total)} · ${fmtDate(p.entregado_at || p.created_at)}<br>
+              <span style="font-size:11px;color:#6b7280;">Chomba: ${chombaText} · Pantalón: ${pantalonText}</span>`;
+              group.appendChild(row);
+            });
+          entregadosCont.appendChild(group);
+        });
+      }
+
+      pedidosCountTag.textContent = `${activos.length} pedido${activos.length===1?"":"s"}`;
+
+      document.querySelectorAll("[data-det-id]").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+          const id = Number(btn.getAttribute("data-det-id"));
+          openDetalle(id);
+        });
+      });
+    }
+
+    function attachGsFormatter(id, previewId){
+      const el = $(id);
+      el.addEventListener("input",()=>{
+        const digits = onlyDigits(el.value);
+        el.value = digits ? formatPY(digits) : "";
+        if(previewId){
+          const num = parseGs(el.value);
+          $(previewId).textContent = fmtMoney(num);
+        }
+      });
+    }
+    attachGsFormatter("pd_senia","prev_senia");
+    attachGsFormatter("pd_total","prev_total");
+
+    $("pd_bordado").addEventListener("change",()=>{
+      const v = $("pd_bordado").value;
+      const box = $("pd_bordado_extra");
+      if(v === "Sí") box.classList.remove("hidden");
+      else box.classList.add("hidden");
+      updatePreview();
+    });
+
+    function updatePreview(){
+      $("prev_cliente").textContent = $("pd_cliente").value || "—";
+      $("prev_tel").textContent = $("pd_tel").value || "—";
+      $("prev_genero").textContent = $("pd_genero").value || "—";
+
+      const tela = $("pd_tela").value || "";
+      const modelo = $("pd_modelo").value || "";
+      $("prev_tela_modelo").textContent = (tela || modelo)
+        ? `${tela || "—"} · ${modelo || "—"}`
+        : "—";
+
+      const chColor = $("pd_chomba_color").value || "";
+      const chTalle = $("pd_chomba_talle").value || "";
+      $("prev_chomba").textContent = (chColor || chTalle)
+        ? `${chColor || "—"} · ${chTalle || "—"}`
+        : "—";
+
+      const pColor = $("pd_pantalon_color").value || "";
+      const pTalle = $("pd_pantalon_talle").value || "";
+      $("prev_pantalon").textContent = (pColor || pTalle)
+        ? `${pColor || "—"} · ${pTalle || "—"}`
+        : "—";
+
+      const bordado = $("pd_bordado").value || "No";
+      let bordTxt = bordado;
+      if(bordado === "Sí"){
+        const nom = $("pd_bordado_nombre").value || "";
+        const logo = $("pd_bordado_logo").value || "No";
+        if(nom) bordTxt += " – " + nom;
+        if(logo === "Sí") bordTxt += " (Logo)";
+      }
+      $("prev_bordado").textContent = bordTxt;
+
+      const notas = $("pd_notas").value || "—";
+      $("prev_notas").textContent = notas;
+
+      if(!$("pd_senia").value){
+        $("prev_senia").textContent = "Gs. 0";
+      }
+      if(!$("pd_total").value){
+        $("prev_total").textContent = "Gs. 0";
+      }
+    }
+
+    [
+      "pd_cliente","pd_tel","pd_genero","pd_tela","pd_modelo",
+      "pd_chomba_color","pd_chomba_talle",
+      "pd_pantalon_color","pd_pantalon_talle",
+      "pd_bordado","pd_bordado_nombre","pd_bordado_logo",
+      "pd_notas"
+    ].forEach(id=>{
+      $(id).addEventListener("input",updatePreview);
+    });
+
+    function clearFieldErrors(){
+      ["pd_cliente","pd_tel","pd_total"].forEach(id=>{
+        $(id).classList.remove("invalid");
+      });
+    }
+    function markInvalid(id){
+      $(id).classList.add("invalid");
+    }
+
+    pedidoForm.addEventListener("submit", async (ev)=>{
+      ev.preventDefault();
+      pedidoError.textContent = "";
+      clearFieldErrors();
+
+      const cliente = $("pd_cliente").value.trim();
+      const telefono = $("pd_tel").value.trim();
+      const totalNum = parseGs($("pd_total").value);
+      const seniaNum = parseGs($("pd_senia").value);
+      const notas = $("pd_notas").value.trim();
+
+      const missing = [];
+      if(!cliente){ missing.push("Cliente"); markInvalid("pd_cliente"); }
+      if(!telefono){ missing.push("Teléfono"); markInvalid("pd_tel"); }
+      if(!totalNum){ missing.push("Total"); markInvalid("pd_total"); }
+
+      if(missing.length){
+        pedidoError.textContent = "Completá: " + missing.join(", ") + ".";
+        const firstInvalid = document.querySelector(".invalid");
+        if(firstInvalid){
+          firstInvalid.scrollIntoView({ behavior:"smooth", block:"center" });
+          firstInvalid.focus();
+        }
+        return;
+      }
+      if(totalNum <= 0){
+        markInvalid("pd_total");
+        pedidoError.textContent = "Total debe ser mayor a 0.";
+        const el = $("pd_total");
+        el.scrollIntoView({ behavior:"smooth", block:"center" });
+        el.focus();
+        return;
+      }
+
+      $("btnGuardarPedido").disabled = true;
+      $("btnGuardarPedido").textContent = editingPedidoId ? "Guardando cambios..." : "Guardando...";
+
+      const basePayload = {
+        cliente,
+        telefono,
+        total: totalNum,
+        notas: notas || null,
+        genero: $("pd_genero").value || null,
+        tela: $("pd_tela").value.trim() || null,
+        modelo: $("pd_modelo").value.trim() || null,
+        chomba_color: $("pd_chomba_color").value.trim() || null,
+        chomba_talle: $("pd_chomba_talle").value.trim() || null,
+        pantalon_color: $("pd_pantalon_color").value.trim() || null,
+        pantalon_talle: $("pd_pantalon_talle").value.trim() || null,
+        bordado: $("pd_bordado").value || "No",
+        bordado_detalles: $("pd_bordado_detalles")?.value.trim() || null,
+        bordado_nombre: $("pd_bordado_nombre").value.trim() || null,
+        bordado_logo: $("pd_bordado_logo").value || "No",
+        senia: seniaNum
+      };
+
+      let errorResp = null;
+
+      if(editingPedidoId){
+        const { error } = await supabase
+          .from("pedidos")
+          .update(basePayload)
+          .eq("id", editingPedidoId);
+        errorResp = error;
+      } else {
+        const nombreUsuario = currentUser?.nombre || currentUser?.user || null;
+        const fullPayload = {
+          ...basePayload,
+          created_by: nombreUsuario,
+          creado_por: nombreUsuario,
+          estado: "No iniciado",
+          entregado: false,
+          entregado_at: null
+        };
+        const { error } = await supabase
+          .from("pedidos")
+          .insert([ fullPayload ]);
+        errorResp = error;
+      }
+
+      $("btnGuardarPedido").disabled = false;
+      $("btnGuardarPedido").textContent = "Guardar pedido";
+
+      if(errorResp){
+        console.error(errorResp);
+        pedidoError.textContent = errorResp.message || "No se pudo guardar el pedido.";
+        pedidoError.scrollIntoView({ behavior:"smooth", block:"center" });
+        return;
+      }
+
+      editingPedidoId = null;
+      pedidoForm.reset();
+      $("pd_bordado_extra").classList.add("hidden");
+      $("btnGuardarPedido").textContent = "Guardar pedido";
+      $("prev_cliente").textContent = "—";
+      $("prev_tel").textContent = "—";
+      $("prev_genero").textContent = "—";
+      $("prev_tela_modelo").textContent = "—";
+      $("prev_chomba").textContent = "—";
+      $("prev_pantalon").textContent = "—";
+      $("prev_bordado").textContent = "No";
+      $("prev_senia").textContent = "Gs. 0";
+      $("prev_total").textContent = "Gs. 0";
+      $("prev_notas").textContent = "—";
+
+      loadPedidos();
+    });
+
+    function openDetalle(id){
+      const p = pedidosById.get(id);
+      if(!p) return;
+      detalleActualId = id;
+
+      detTitle.textContent = `Pedido #${p.id} – ${p.cliente || "Sin nombre"}`;
+      detSub.textContent = fmtDate(p.created_at);
+
+      const chombaText = (p.chomba_color || p.chomba_talle)
+        ? `${p.chomba_color || "—"} · ${p.chomba_talle || "—"}`
+        : "—";
+      const pantalonText = (p.pantalon_color || p.pantalon_talle)
+        ? `${p.pantalon_color || "—"} · ${p.pantalon_talle || "—"}`
+        : "—";
+      const telaModelo = (p.tela || p.modelo)
+        ? `${p.tela || "—"} · ${p.modelo || "—"}`
+        : "—";
+      const bordadoTxt = p.bordado === "Sí"
+        ? `Sí${p.bordado_nombre ? " – "+p.bordado_nombre : ""}${p.bordado_logo === "Sí" ? " (Logo)" : ""}`
+        : "No";
+      const cargadoPor = p.created_by || p.creado_por || "—";
+
+      detBody.innerHTML = `
+        <p><strong>Cliente:</strong> ${p.cliente || "—"}</p>
+        <p><strong>Teléfono:</strong> ${p.telefono || "—"}</p>
+        <p><strong>Cargado por:</strong> ${cargadoPor}</p>
+        <p><strong>Género:</strong> ${p.genero || "—"}</p>
+        <p><strong>Tela / Modelo:</strong> ${telaModelo}</p>
+        <p><strong>Chomba:</strong> ${chombaText}</p>
+        <p><strong>Pantalón:</strong> ${pantalonText}</p>
+        <p><strong>Bordado:</strong> ${bordadoTxt}</p>
+        <p><strong>Seña:</strong> ${fmtMoney(p.senia || 0)}</p>
+        <p><strong>Total:</strong> ${fmtMoney(p.total)}</p>
+        <p><strong>Notas:</strong><br>${p.notas || "—"}</p>
+      `;
+
+      detEstadoSel.value = p.estado || "No iniciado";
+
+      if(isEntregado(p.entregado)){
+        detMarkSent.textContent = "Ya marcado como enviado";
+        detMarkSent.disabled = true;
+      } else {
+        detMarkSent.textContent = "Marcar como enviado";
+        detMarkSent.disabled = false;
+      }
+
+      const isAdmin = (currentUser?.rol || "").toLowerCase() === "admin";
+      detEdit.style.display = isAdmin ? "inline-flex" : "none";
+      detDelete.style.display = isAdmin ? "inline-flex" : "none";
+
+      detalleOverlay.classList.remove("hidden");
+    }
+
+    detClose.addEventListener("click",()=>{
+      detalleOverlay.classList.add("hidden");
+    });
+
+    detalleOverlay.addEventListener("click",(e)=>{
+      if(e.target === detalleOverlay){
+        detalleOverlay.classList.add("hidden");
+      }
+    });
+
+    detEstadoSel.addEventListener("change", async ()=>{
+      if(detalleActualId == null) return;
+      const nuevo = detEstadoSel.value;
+      const { error } = await supabase
+        .from("pedidos")
+        .update({ estado: nuevo })
+        .eq("id", detalleActualId);
+      if(error){
+        alert("No se pudo actualizar el estado.");
+        console.error(error);
+        return;
+      }
+      loadPedidos();
+    });
+
+    detMarkSent.addEventListener("click", async ()=>{
+      if(detalleActualId == null) return;
+      const { error } = await supabase
+        .from("pedidos")
+        .update({ entregado: true, estado: "Enviado", entregado_at: new Date().toISOString() })
+        .eq("id", detalleActualId);
+      if(error){
+        alert("No se pudo marcar como enviado.");
+        console.error(error);
+        return;
+      }
+      detalleOverlay.classList.add("hidden");
+      loadPedidos();
+    });
+
+    detDelete.addEventListener("click", async ()=>{
+      if(detalleActualId == null) return;
+      if(!confirm("¿Eliminar este pedido? Esta acción no se puede deshacer.")) return;
+      const { error } = await supabase
+        .from("pedidos")
+        .delete()
+        .eq("id", detalleActualId);
+      if(error){
+        alert("No se pudo eliminar el pedido.");
+        console.error(error);
+        return;
+      }
+      detalleOverlay.classList.add("hidden");
+      loadPedidos();
+    });
+
+    detEdit.addEventListener("click", ()=>{
+      if(detalleActualId == null) return;
+      const p = pedidosById.get(detalleActualId);
+      if(!p) return;
+
+      editingPedidoId = p.id;
+
+      $("pd_cliente").value = p.cliente || "";
+      $("pd_tel").value = p.telefono || "";
+      $("pd_genero").value = p.genero || "";
+      $("pd_tela").value = p.tela || "";
+      $("pd_modelo").value = p.modelo || "";
+      $("pd_chomba_color").value = p.chomba_color || "";
+      $("pd_chomba_talle").value = p.chomba_talle || "";
+      $("pd_pantalon_color").value = p.pantalon_color || "";
+      $("pd_pantalon_talle").value = p.pantalon_talle || "";
+      $("pd_bordado").value = p.bordado || "No";
+      if(p.bordado === "Sí") $("pd_bordado_extra").classList.remove("hidden");
+      else $("pd_bordado_extra").classList.add("hidden");
+      $("pd_bordado_detalles").value = p.bordado_detalles || "";
+      $("pd_bordado_nombre").value = p.bordado_nombre || "";
+      $("pd_bordado_logo").value = p.bordado_logo || "No";
+      $("pd_senia").value = p.senia ? formatPY(String(p.senia)) : "";
+      $("pd_total").value = p.total ? formatPY(String(p.total)) : "";
+      $("pd_notas").value = p.notas || "";
+
+      updatePreview();
+      $("btnGuardarPedido").textContent = "Guardar cambios";
+      detalleOverlay.classList.add("hidden");
+      pedidoForm.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+
+    showLogin();
+  </script>
+</body>
+</html>
